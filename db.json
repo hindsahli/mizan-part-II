@@ -1,6 +1,14 @@
 {
   "articles": [
     {
+      "id": "NSU25L-aauQ",
+      "title": "lol",
+      "description": "lol ghghjg hjghg jgjh",
+      "price": 500,
+      "status": "available",
+      "date": "2026-11-29T19:52:09.630Z"
+    },
+    {
       "id": "1",
       "title": "Bague en or",
       "description": "Bague en or 18 carats",
@@ -24,5 +32,6 @@
       "status": "available",
       "date": "2026-11-17"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

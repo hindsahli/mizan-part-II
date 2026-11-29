@@ -23,6 +23,7 @@
           Bijouterie Al Andalous
         </p>
       </div>
+
       <div class="flex items-center gap-4">
         <a
           href="#status-message"
@@ -37,6 +38,7 @@
         >
           Catalogue
         </a>
+
         <select
           id="currency-select"
           name="currency"
@@ -59,9 +61,9 @@
               id="status-indicator"
               class="rounded-full px-3 py-1 text-sm"
             ></span>
-
             <p id="status-message" class="text-sm"></p>
           </div>
+
           <div class="flex items-center gap-3">
             <p id="last-update" class="text-sm text-gray-500"></p>
             <button
@@ -116,7 +118,6 @@
             >
               7 jours
             </button>
-
             <button
               id="history-30-days"
               type="button"
@@ -157,7 +158,6 @@
             <label for="weight-input" class="block font-medium mb-1">
               Poids du bijou (grammes)
             </label>
-
             <input
               id="weight-input"
               name="weight"
@@ -167,7 +167,6 @@
               class="w-full md:w-1/2 rounded border border-soft-beige px-3 py-2"
               placeholder="Exemple : 5.5"
             />
-
             <p id="weight-error" class="text-sm text-error mt-1"></p>
           </div>
 
@@ -175,7 +174,6 @@
             <label for="estimator-metal" class="block font-medium mb-1">
               Type de métal
             </label>
-
             <select
               id="estimator-metal"
               name="metal"
@@ -223,6 +221,82 @@
         </div>
 
         <div
+          id="article-form-container"
+          class="hidden bg-white border border-soft-beige rounded-lg p-6 mb-6"
+        >
+          <h3 class="text-lg font-bold mb-4">Nouvel article</h3>
+
+          <form id="article-form" class="flex flex-col gap-4">
+            <div>
+              <label for="article-title" class="block font-medium mb-1"
+                >Titre</label
+              >
+              <input
+                type="text"
+                id="article-title"
+                minlength="3"
+                maxlength="80"
+                required
+                class="w-full border border-soft-beige p-2 rounded"
+                placeholder="Nom de l'article"
+              />
+            </div>
+
+            <div>
+              <label for="article-description" class="block font-medium mb-1"
+                >Description</label
+              >
+              <textarea
+                id="article-description"
+                minlength="10"
+                required
+                class="w-full border border-soft-beige p-2 rounded"
+                placeholder="Description de l'article"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="article-price" class="block font-medium mb-1"
+                >Prix (MAD)</label
+              >
+              <input
+                type="number"
+                id="article-price"
+                min="0.01"
+                step="any"
+                required
+                class="w-full border border-soft-beige p-2 rounded"
+                placeholder="Exemple : 1500"
+              />
+            </div>
+
+            <p id="article-message" class="text-sm text-error"></p>
+
+            <div class="flex gap-3">
+              <button
+                type="submit"
+                id="article-submit"
+                class="bg-gold text-white px-4 py-2 rounded"
+              >
+                Ajouter
+              </button>
+
+              <button
+                type="button"
+                id="cancel-article"
+                class="border border-soft-beige px-4 py-2 rounded"
+              >
+                Annuler
+              </button>
+            </div>
+
+            <p id="article-loading" class="hidden text-sm text-gray-500">
+              Envoi en cours...
+            </p>
+          </form>
+        </div>
+
+        <div
           id="offline-banner"
           class="hidden bg-yellow-100 text-yellow-800 rounded-lg p-4 mb-5"
         >
@@ -234,9 +308,9 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div>
-            <label for="search-input" class="block font-medium mb-1">
-              Rechercher
-            </label>
+            <label for="search-input" class="block font-medium mb-1"
+              >Rechercher</label
+            >
             <input
               id="search-input"
               type="text"
@@ -246,9 +320,9 @@
           </div>
 
           <div>
-            <label for="status-filter" class="block font-medium mb-1">
-              Filtrer par statut
-            </label>
+            <label for="status-filter" class="block font-medium mb-1"
+              >Filtrer par statut</label
+            >
             <select
               id="status-filter"
               class="w-full rounded border border-soft-beige px-3 py-2 bg-white"
@@ -261,9 +335,9 @@
           </div>
 
           <div>
-            <label for="sort-select" class="block font-medium mb-1">
-              Trier par
-            </label>
+            <label for="sort-select" class="block font-medium mb-1"
+              >Trier par</label
+            >
             <select
               id="sort-select"
               class="w-full rounded border border-soft-beige px-3 py-2 bg-white"
@@ -290,18 +364,15 @@
           </button>
         </div>
 
-        <!-- Loading -->
         <div id="catalogue-loading" class="hidden text-center py-8">
           <p class="text-gray-500">Chargement des articles...</p>
         </div>
 
-        <!-- Error -->
         <div
           id="catalogue-error"
           class="hidden border border-red-300 bg-red-50 rounded-lg p-5 text-center"
         >
           <p id="catalogue-error-message" class="text-error mb-3"></p>
-
           <button
             id="catalogue-retry"
             type="button"
@@ -311,10 +382,8 @@
           </button>
         </div>
 
-        <!-- Empty -->
         <div id="catalogue-empty" class="hidden text-center py-8">
           <p class="text-gray-500 mb-3">Aucun article trouvé.</p>
-
           <button
             id="reset-filters"
             type="button"
@@ -324,13 +393,8 @@
           </button>
         </div>
 
-        <!-- Articles -->
-        <div
-          id="catalogue-list"
-          class="grid grid-cols-1  gap-5"
-        ></div>
+        <div id="catalogue-list" class="grid grid-cols-1 gap-5"></div>
 
-        <!-- Success message -->
         <p
           id="catalogue-success"
           class="hidden text-green-700 bg-green-50 rounded-lg p-4 mt-5"
