@@ -221,15 +221,18 @@ function updateHistoryChart() {
 
 async function loadArticles() {
   try {
+    console.log("Loading articles...");
+
     const articles = await getArticles();
+
+    console.log("Articles received:", articles);
 
     catalogue.articles = articles;
 
     updateCatalogue();
   } catch (error) {
+    console.error("Catalogue error:", error);
     catalogue.error = error.message;
-    console.error(error);
-
     renderCatalogue([]);
   }
 }
@@ -240,6 +243,7 @@ function updateCatalogue() {
   }
 
   let filteredArticles = [...catalogue.articles];
+
   const searchValue = searchInput.value.toLowerCase();
 
   filteredArticles = filteredArticles.filter((article) =>
@@ -253,7 +257,6 @@ function updateCatalogue() {
       (article) => article.status === statusValue,
     );
   }
-
 
   const sortValue = sortSelect.value;
 
@@ -273,36 +276,54 @@ statusFilter.addEventListener("change", updateCatalogue);
 sortSelect.addEventListener("change", updateCatalogue);
 
 catalogueList.addEventListener("click", async (e) => {
-  if (e.target.classList.contains("detail-button")) {
-    const id = e.target.dataset.id;
+  const detailButton = e.target.closest(".detail-button");
 
-    try {
-      const article = await getArticle(id);
+  if (!detailButton) {
+    return;
+  }
 
-      const details = document.createElement("div");
-      const title = document.createElement("h3");
-      const description = document.createElement("p");
-      const price = document.createElement("p");
-      const status = document.createElement("p");
-      const date = document.createElement("p");
+  const id = detailButton.dataset.id;
 
-      title.textContent = article.title;
-      description.textContent = article.description;
-      price.textContent = `Prix : ${article.price} MAD`;
-      status.textContent = `Statut : ${article.status}`;
-      date.textContent = `Date : ${article.date}`;
+  const oldDetails = document.getElementById("article-details");
 
-      details.className =
-        "bg-white border border-soft-beige rounded-lg p-5 mt-4";
+  if (oldDetails) {
+    oldDetails.remove();
+  }
 
-      title.className = "text-xl font-bold mb-3";
+  try {
+    const article = await getArticle(id);
 
-      details.append(title, description, price, status, date);
+    const details = document.createElement("div");
+    const title = document.createElement("h3");
+    const description = document.createElement("p");
+    const price = document.createElement("p");
+    const status = document.createElement("p");
+    const date = document.createElement("p");
 
-      catalogueList.appendChild(details);
-    } catch (error) {
-      console.error(error);
-    }
+    title.textContent = article.title;
+    description.textContent = article.description;
+    price.textContent = `Prix : ${article.price} MAD`;
+    status.textContent = `Statut : ${article.status}`;
+    date.textContent = `Date : ${article.date}`;
+
+    details.id = "article-details";
+
+    details.className = "bg-white border border-soft-beige rounded-lg p-5 mt-4";
+
+    title.className = "text-xl font-bold mb-3";
+
+    details.append(title, description, price, status, date);
+
+    catalogueList.appendChild(details);
+  } catch (error) {
+    const message = document.createElement("p");
+
+    message.textContent = error.message;
+    message.className = "text-error p-4";
+
+    catalogueList.appendChild(message);
+
+    console.error(error);
   }
 });
 

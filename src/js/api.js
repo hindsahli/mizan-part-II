@@ -51,36 +51,24 @@ export async function fetchExchangeRates() {
 
 export async function getArticles() {
   const response = await fetch(`${dbUrl}/articles`);
+
   if (!response.ok) {
-    throw new Error("The articales aren't available");
+    throw new Error("The articles aren't available");
   }
+
   const data = await response.json();
+
   return data;
 }
 
 export async function getArticle(id) {
-  const response = await fetch(`${dbUrl}/articles/{id}`);
-  if (!response.ok) {
-    throw new Error("This articale isn't available");
-  }
-  const data = response.json();
-  return data;
-}
+  const response = await fetch(`${dbUrl}/articles/${id}`);
 
-export async function SortedByDate() {
-  const response = await fetch(`${dbUrl}/articles?_sort=date`);
   if (!response.ok) {
-    throw new Error("The articales aren't available");
+    throw new Error("This article isn't available");
   }
-  const data = response.json();
-  return data;
-}
 
-export async function SortedByPrice() {
-  const response = await fetch(`${dbUrl}/articles?_sort=price`);
-  if (!response.ok) {
-    throw new Error("The articales aren't available");
-  }
-  const data = response.json();
+  const data = await response.json();
+
   return data;
 }
