@@ -6,7 +6,6 @@ import {
   fetchExchangeRates,
   getArticles,
   createArticle,
-  createArticle,
   getArticle,
   updateArticle,
   updateArticlePartially,
@@ -62,8 +61,6 @@ const articlePrice = document.getElementById("article-price");
 const articleSubmit = document.getElementById("article-submit");
 const articleLoading = document.getElementById("article-loading");
 const articleMessage = document.getElementById("article-message");
-
-const catalogueSuccess = document.getElementById("catalogue-success");
 
 let historyPeriod = "week";
 let editingArticle = null;
@@ -534,18 +531,14 @@ cancelEditArticle.addEventListener("click", () => {
   editingArticle = null;
 });
 
-// const addArticleButton = document.getElementById("add-article-button");
-// const articleFormContainer = document.getElementById("article-form-container");
-// const cancelArticleButton = document.getElementById("cancel-article");
-// const articleForm = document.getElementById("article-form");
-// addArticleButton.addEventListener("click", () => {
-//   articleFormContainer.classList.remove("hidden");
-//   editArticleContainer.classList.add("hidden");
-// });
+addArticleButton.addEventListener("click", () => {
+  articleFormContainer.classList.remove("hidden");
+  editArticleContainer.classList.add("hidden");
+});
 
-// cancelArticleButton.addEventListener("click", () => {
-//   articleFormContainer.classList.add("hidden");
-//   articleForm.reset();
-// });
+cancelArticle.addEventListener("click", () => {
+  articleFormContainer.classList.add("hidden");
+  articleForm.reset();
+});
 
 loadArticles();
