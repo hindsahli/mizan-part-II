@@ -277,6 +277,7 @@ export function renderChart(prices) {
 }
 
 //-------------------------------------------
+
 export function renderCatalogue(articles) {
   const catalogueList = document.getElementById("catalogue-list");
 
@@ -302,6 +303,10 @@ export function renderCatalogue(articles) {
     const date = document.createElement("p");
     const status = document.createElement("p");
     const detailButton = document.createElement("button");
+    const editButton = document.createElement("button");
+    const statusSelect = document.createElement("select");
+    const priceInput = document.createElement("input");
+    const priceButton = document.createElement("button");
 
     title.textContent = article.title;
     description.textContent = article.description;
@@ -314,6 +319,43 @@ export function renderCatalogue(articles) {
       "detail-button bg-dark-bleu text-white px-3 py-2 rounded";
     detailButton.dataset.id = article.id;
 
+    editButton.textContent = "Modifier";
+    editButton.className = "edit-button bg-gold text-white px-3 py-2 rounded";
+    editButton.dataset.id = article.id;
+
+    const availableOption = document.createElement("option");
+    const reservedOption = document.createElement("option");
+    const soldOption = document.createElement("option");
+
+    availableOption.value = "available";
+    availableOption.textContent = "Disponible";
+
+    reservedOption.value = "reserved";
+    reservedOption.textContent = "Réservé";
+
+    soldOption.value = "sold";
+    soldOption.textContent = "Vendu";
+
+    statusSelect.append(availableOption, reservedOption, soldOption);
+    statusSelect.value = article.status;
+    statusSelect.className =
+      "patch-status border border-soft-beige rounded p-2";
+    statusSelect.dataset.id = article.id;
+
+    priceInput.type = "number";
+    priceInput.min = "0.01";
+    priceInput.step = "any";
+    priceInput.required = true;
+    priceInput.value = article.price;
+    priceInput.className =
+      "patch-price border border-soft-beige rounded p-2 w-28";
+
+    priceButton.textContent = "Modifier prix";
+    priceButton.type = "button";
+    priceButton.className =
+      "update-price-button bg-dark-bleu text-white px-3 py-2 rounded";
+    priceButton.dataset.id = article.id;
+
     leftSide.className =
       "flex flex-col md:flex-row md:items-center gap-3 md:gap-6";
 
@@ -324,7 +366,15 @@ export function renderCatalogue(articles) {
       "flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg mb-3 gap-3";
 
     leftSide.append(title, description, price, date);
-    rightSide.append(status, detailButton);
+
+    rightSide.append(
+      status,
+      detailButton,
+      editButton,
+      statusSelect,
+      priceInput,
+      priceButton,
+    );
 
     card.append(leftSide, rightSide);
 

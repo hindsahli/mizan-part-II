@@ -5,7 +5,10 @@ import {
   silverHistory,
   fetchExchangeRates,
   getArticles,
+  createArticle,
   getArticle,
+  updateArticle,
+  updateArticlePartially,
 } from "./api.js";
 import {
   render,
@@ -33,7 +36,21 @@ const statusFilter = document.getElementById("status-filter");
 const sortSelect = document.getElementById("sort-select");
 const catalogueList = document.getElementById("catalogue-list");
 
+const editArticleContainer = document.getElementById("edit-article-container");
+const editArticleForm = document.getElementById("edit-article-form");
+const editArticleTitle = document.getElementById("edit-article-title");
+const editArticleDescription = document.getElementById(
+  "edit-article-description",
+);
+const editArticlePrice = document.getElementById("edit-article-price");
+const editArticleMessage = document.getElementById("edit-article-message");
+const editArticleLoading = document.getElementById("edit-article-loading");
+const cancelEditArticle = document.getElementById("cancel-edit-article");
+
+const catalogueSuccess = document.getElementById("catalogue-success");
+
 let historyPeriod = "week";
+let editingArticle = null;
 
 async function loadMetalsHistory(spotData) {
   const [goldData, silverData] = await Promise.all([
@@ -217,8 +234,6 @@ function updateHistoryChart() {
   }
 }
 
-//----------------------------------------------------
-
 async function loadArticles() {
   try {
     console.log("Loading articles...");
@@ -271,11 +286,92 @@ function updateCatalogue() {
   renderCatalogue(filteredArticles);
 }
 
+function updateLocalArticle(updatedArticle) {
+  for (let i = 0; i < catalogue.articles.length; i++) {
+    if (String(catalogue.articles[i].id) === String(updatedArticle.id)) {
+      catalogue.articles[i] = updatedArticle;
+    }
+  }
+
+  updateCatalogue();
+}
+
+function showCatalogueMessage(message, isError) {
+  catalogueSuccess.textContent = message;
+  catalogueSuccess.classList.remove("hidden");
+
+  if (isError) {
+    catalogueSuccess.className = "text-error bg-red-50 rounded-lg p-4 mt-5";
+  } else {
+    catalogueSuccess.className =
+      "text-green-700 bg-green-50 rounded-lg p-4 mt-5";
+  }
+}
+
 searchInput.addEventListener("input", updateCatalogue);
 statusFilter.addEventListener("change", updateCatalogue);
 sortSelect.addEventListener("change", updateCatalogue);
 
 catalogueList.addEventListener("click", async (e) => {
+  const editButton = e.target.closest(".edit-button");
+
+  if (editButton) {
+    const id = editButton.dataset.id;
+
+    try {
+      const article = await getArticle(id);
+
+      editingArticle = article;
+
+      editArticleTitle.value = article.title;
+      editArticleDescription.value = article.description;
+      editArticlePrice.value = article.price;
+
+      editArticleMessage.textContent = "";
+
+      document.getElementById("article-form-container").classList.add("hidden");
+
+      editArticleContainer.classList.remove("hidden");
+    } catch (error) {
+      showCatalogueMessage(error.message, true);
+      console.error(error);
+    }
+
+    return;
+  }
+
+  const priceButton = e.target.closest(".update-price-button");
+
+  if (priceButton) {
+    const id = priceButton.dataset.id;
+    const priceInput = priceButton.parentElement.querySelector(".patch-price");
+
+    if (!priceInput.reportValidity()) {
+      return;
+    }
+
+    const price = Number(priceInput.value);
+
+    if (price <= 0) {
+      showCatalogueMessage("Veuillez entrer un prix valide.", true);
+      return;
+    }
+
+    try {
+      const updatedArticle = await updateArticlePartially(id, {
+        price: price,
+      });
+
+      updateLocalArticle(updatedArticle);
+      showCatalogueMessage("Prix modifié avec succès.", false);
+    } catch (error) {
+      showCatalogueMessage(error.message, true);
+      console.error(error);
+    }
+
+    return;
+  }
+
   const detailButton = e.target.closest(".detail-button");
 
   if (!detailButton) {
@@ -325,6 +421,101 @@ catalogueList.addEventListener("click", async (e) => {
 
     console.error(error);
   }
+});
+
+catalogueList.addEventListener("change", async (e) => {
+  const statusSelect = e.target.closest(".patch-status");
+
+  if (!statusSelect) {
+    return;
+  }
+
+  const id = statusSelect.dataset.id;
+  let previousStatus = "";
+
+  for (let i = 0; i < catalogue.articles.length; i++) {
+    if (String(catalogue.articles[i].id) === String(id)) {
+      previousStatus = catalogue.articles[i].status;
+    }
+  }
+
+  try {
+    const updatedArticle = await updateArticlePartially(id, {
+      status: statusSelect.value,
+    });
+
+    updateLocalArticle(updatedArticle);
+    showCatalogueMessage("Statut modifié avec succès.", false);
+  } catch (error) {
+    statusSelect.value = previousStatus;
+    showCatalogueMessage(error.message, true);
+    console.error(error);
+  }
+});
+
+editArticleForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  editArticleMessage.textContent = "";
+
+  const title = editArticleTitle.value.trim();
+  const description = editArticleDescription.value.trim();
+  const price = Number(editArticlePrice.value);
+
+  if (title.length < 3 || title.length > 80) {
+    editArticleMessage.textContent =
+      "Le titre doit contenir entre 3 et 80 caractères.";
+    return;
+  }
+
+  if (description.length < 10) {
+    editArticleMessage.textContent =
+      "La description doit contenir au moins 10 caractères.";
+    return;
+  }
+
+  if (editArticlePrice.value === "" || price <= 0) {
+    editArticleMessage.textContent = "Veuillez entrer un prix valide.";
+    return;
+  }
+
+  if (!editingArticle) {
+    editArticleMessage.textContent = "Aucun article sélectionné.";
+    return;
+  }
+
+  const article = {
+    ...editingArticle,
+    title: title,
+    description: description,
+    price: price,
+  };
+
+  editArticleLoading.classList.remove("hidden");
+
+  try {
+    const updatedArticle = await updateArticle(editingArticle.id, article);
+
+    updateLocalArticle(updatedArticle);
+
+    editArticleContainer.classList.add("hidden");
+    editArticleForm.reset();
+    editingArticle = null;
+
+    showCatalogueMessage("Article modifié avec succès.", false);
+  } catch (error) {
+    editArticleMessage.textContent = error.message;
+    console.error(error);
+  } finally {
+    editArticleLoading.classList.add("hidden");
+  }
+});
+
+cancelEditArticle.addEventListener("click", () => {
+  editArticleContainer.classList.add("hidden");
+  editArticleForm.reset();
+  editArticleMessage.textContent = "";
+  editingArticle = null;
 });
 
 loadArticles();
