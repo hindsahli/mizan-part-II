@@ -518,4 +518,18 @@ cancelEditArticle.addEventListener("click", () => {
   editingArticle = null;
 });
 
+const addArticleButton = document.getElementById("add-article-button");
+const articleFormContainer = document.getElementById("article-form-container");
+const cancelArticleButton = document.getElementById("cancel-article");
+const articleForm = document.getElementById("article-form");
+
+addArticleButton.addEventListener("click", () => {
+  articleFormContainer.classList.remove("hidden");
+  editArticleContainer.classList.add("hidden");
+});
+
+cancelArticleButton.addEventListener("click", () => {
+  articleFormContainer.classList.add("hidden");
+  articleForm.reset();
+});
 loadArticles();
