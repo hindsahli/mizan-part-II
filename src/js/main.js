@@ -5,6 +5,7 @@ import {
   silverHistory,
   fetchExchangeRates,
   getArticles,
+  createArticle,
   getArticle,
 } from "./api.js";
 import {
@@ -32,6 +33,21 @@ const searchInput = document.getElementById("search-input");
 const statusFilter = document.getElementById("status-filter");
 const sortSelect = document.getElementById("sort-select");
 const catalogueList = document.getElementById("catalogue-list");
+
+const addArticleButton = document.getElementById("add-article-button");
+const articleFormContainer = document.getElementById("article-form-container");
+const cancelArticle = document.getElementById("cancel-article");
+
+const articleForm = document.getElementById("article-form");
+const articleTitle = document.getElementById("article-title");
+const articleDescription = document.getElementById("article-description");
+const articlePrice = document.getElementById("article-price");
+
+const articleSubmit = document.getElementById("article-submit");
+const articleLoading = document.getElementById("article-loading");
+const articleMessage = document.getElementById("article-message");
+
+const catalogueSuccess = document.getElementById("catalogue-success");
 
 let historyPeriod = "week";
 
@@ -217,8 +233,6 @@ function updateHistoryChart() {
   }
 }
 
-//----------------------------------------------------
-
 async function loadArticles() {
   try {
     console.log("Loading articles...");
@@ -324,6 +338,78 @@ catalogueList.addEventListener("click", async (e) => {
     catalogueList.appendChild(message);
 
     console.error(error);
+  }
+});
+
+addArticleButton.addEventListener("click", function () {
+  articleFormContainer.classList.remove("hidden");
+  articleMessage.textContent = "";
+  catalogueSuccess.classList.add("hidden");
+});
+
+cancelArticle.addEventListener("click", function () {
+  articleFormContainer.classList.add("hidden");
+  articleForm.reset();
+  articleMessage.textContent = "";
+});
+
+articleForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const title = articleTitle.value.trim();
+  const description = articleDescription.value.trim();
+  const price = Number(articlePrice.value);
+
+  articleMessage.textContent = "";
+
+  if (title.length < 3 || title.length > 80) {
+    articleMessage.textContent =
+      "Le titre doit contenir entre 3 et 80 caractères.";
+    return;
+  }
+
+  if (description.length < 10) {
+    articleMessage.textContent =
+      "La description doit contenir au moins 10 caractères.";
+    return;
+  }
+
+  if (articlePrice.value === "" || isNaN(price) || price <= 0) {
+    articleMessage.textContent = "Le prix doit être supérieur à zéro.";
+    return;
+  }
+
+  const newArticle = {
+    title: title,
+    description: description,
+    price: price,
+    status: "available",
+    date: new Date().toISOString(),
+  };
+
+  try {
+    articleSubmit.disabled = true;
+    articleLoading.classList.remove("hidden");
+
+    const createdArticle = await createArticle(newArticle);
+
+    catalogue.articles.unshift(createdArticle);
+
+    renderCatalogue(catalogue.articles);
+
+    catalogueSuccess.textContent = "Article ajouté avec succès !";
+    catalogueSuccess.classList.remove("hidden");
+
+    articleForm.reset();
+    articleFormContainer.classList.add("hidden");
+  } catch (error) {
+    articleMessage.textContent =
+      "Impossible d'ajouter l'article. Vérifiez votre connexion et réessayez.";
+
+    console.error(error);
+  } finally {
+    articleSubmit.disabled = false;
+    articleLoading.classList.add("hidden");
   }
 });
 
