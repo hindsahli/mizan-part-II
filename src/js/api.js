@@ -20,11 +20,14 @@ export async function fetchCurrentPrices() {
 export async function goldHistory() {
   const response = await fetch(goldUrl);
 
+
   if (!response.ok) {
     throw new Error("Failed to fetch the gold history");
   }
 
+
   const data = await response.json();
+
 
   return data;
 }
@@ -32,11 +35,14 @@ export async function goldHistory() {
 export async function silverHistory() {
   const response = await fetch(silverUrl);
 
+
   if (!response.ok) {
     throw new Error("Failed to fetch the silver history");
   }
 
+
   const data = await response.json();
+
 
   return data;
 }

@@ -49,6 +49,19 @@ const cancelEditArticle = document.getElementById("cancel-edit-article");
 
 const catalogueSuccess = document.getElementById("catalogue-success");
 
+const addArticleButton = document.getElementById("add-article-button");
+const articleFormContainer = document.getElementById("article-form-container");
+const cancelArticle = document.getElementById("cancel-article");
+
+const articleForm = document.getElementById("article-form");
+const articleTitle = document.getElementById("article-title");
+const articleDescription = document.getElementById("article-description");
+const articlePrice = document.getElementById("article-price");
+
+const articleSubmit = document.getElementById("article-submit");
+const articleLoading = document.getElementById("article-loading");
+const articleMessage = document.getElementById("article-message");
+
 let historyPeriod = "week";
 let editingArticle = null;
 
@@ -518,18 +531,14 @@ cancelEditArticle.addEventListener("click", () => {
   editingArticle = null;
 });
 
-const addArticleButton = document.getElementById("add-article-button");
-const articleFormContainer = document.getElementById("article-form-container");
-const cancelArticleButton = document.getElementById("cancel-article");
-const articleForm = document.getElementById("article-form");
-
 addArticleButton.addEventListener("click", () => {
   articleFormContainer.classList.remove("hidden");
   editArticleContainer.classList.add("hidden");
 });
 
-cancelArticleButton.addEventListener("click", () => {
+cancelArticle.addEventListener("click", () => {
   articleFormContainer.classList.add("hidden");
   articleForm.reset();
 });
+
 loadArticles();
